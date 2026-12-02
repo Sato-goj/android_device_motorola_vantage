@@ -18,6 +18,14 @@ TARGET_SCREEN_DENSITY := 480
 TARGET_KERNEL_CONFIG += \
 	vendor/ext_config/moto-canoe-vantage.config
 
+# DTB / DTBO
+# The canoe_perf kernel build carries the avr and vantage device trees both, so
+# limit the images this device packs to vantage's own: sm8845-common's *base
+# wildcard would also merge alor-avr-base.dtb into the boot image, and the
+# default * dtbo wildcard would add avr's overlay to the dtbo image.
+TARGET_MERGE_DTBS_WILDCARD := *vantage*base
+TARGET_MERGE_DTBOS_WILDCARD := alor-vantage*
+
 # Partitions
 ifneq ($(WITH_GMS),true)
 BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 3318226944
