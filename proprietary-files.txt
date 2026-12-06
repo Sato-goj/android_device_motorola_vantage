@@ -317,6 +317,15 @@ vendor/etc/display/qdcm_calib_data_mipi_mot_video_dummy_qhd.json
 # Dolby vision
 vendor/etc/dolby_vision.cfg
 
+# Face
+vendor/bin/hw/android.hardware.biometrics.face-service.face-isv
+vendor/etc/init/android.hardware.biometrics.face-service.face.rc
+vendor/etc/vintf/manifest/face-default_4.xml
+vendor/lib64/android.hardware.biometrics.common-V4-ndk.so;MODULE_SUFFIX=_vendor
+vendor/lib64/android.hardware.biometrics.face-V4-ndk.so;MODULE_SUFFIX=_vendor
+vendor/lib64/android.hardware.keymaster-V4-ndk.so;MODULE_SUFFIX=_vendor
+vendor/lib64/libFaceUnlock.so
+
 # Fingerprint
 vendor/lib64/vendor.qti.hardware.fingerprint@1.0.so
 
