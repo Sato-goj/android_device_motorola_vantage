@@ -10,8 +10,14 @@ soong_namespace {
     ],
 }
 
-// The persist MAC is provisioned per product; the shared module cannot carry
-// the path because avr keeps its stock wcn7750 directory there.
+// Per-product chip directory: avr uses its stock wcn7750, vantage peach_v2.
+install_symlink {
+    name: "firmware_WCNSS_qcom_cfg.ini_symlink_vantage",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/peach_v2/WCNSS_qcom_cfg.ini",
+    symlink_target: "/vendor/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini",
+}
+
 install_symlink {
     name: "firmware_wlan_mac.bin_symlink_vantage",
     vendor: true,
