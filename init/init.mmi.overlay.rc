@@ -11,6 +11,12 @@ on post-fs-data
     mkdir /data/vendor/gf_data 0770 system system
     mkdir /mnt/vendor/persist/goodix 0770 system system
 
+    # The Tetras face HAL's data dirs predate the rule that labels them
+    # face_vendor_data_file, and the mkdir in its own rc leaves an existing dir
+    # alone, so relabel whatever an upgrade still has as vendor_data_file.
+    restorecon_recursive /data/vendor/.face
+    restorecon_recursive /data/vendor/tetras_data
+
     # Create directory for wireless charge test in factory
     mkdir /data/vendor/wlc 0775 vendor_tcmd system
 
