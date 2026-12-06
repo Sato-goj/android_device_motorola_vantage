@@ -14,10 +14,6 @@ TARGET_BOOTLOADER_BOARD_NAME := vantage
 # Display
 TARGET_SCREEN_DENSITY := 480
 
-# Kernel
-TARGET_KERNEL_CONFIG += \
-	vendor/ext_config/moto-canoe-vantage.config
-
 # DTB / DTBO
 # The canoe_perf kernel build carries the avr and vantage device trees both, so
 # limit the images this device packs to vantage's own: sm8845-common's *base
