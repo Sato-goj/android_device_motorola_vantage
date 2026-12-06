@@ -86,5 +86,9 @@ ODM_MANIFEST_N_FILES := \
     $(LOCAL_PATH)/vintf/manifest_n.xml \
     device/motorola/sm8845-common/vintf/manifest_ss.xml
 
+# Wi-Fi
+PRODUCT_PACKAGES += \
+    firmware_wlan_mac.bin_symlink_vantage
+
 # Inherit from vendor blobs
 $(call inherit-product, vendor/motorola/vantage/vantage-vendor.mk)

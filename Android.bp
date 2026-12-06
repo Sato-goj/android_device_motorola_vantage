@@ -9,3 +9,12 @@ soong_namespace {
         "hardware/motorola",
     ],
 }
+
+// The persist MAC is provisioned per product; the shared module cannot carry
+// the path because avr keeps its stock wcn7750 directory there.
+install_symlink {
+    name: "firmware_wlan_mac.bin_symlink_vantage",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/peach_v2/wlan_mac.bin",
+    symlink_target: "/mnt/vendor/persist/peach_v2/wlan_mac.bin",
+}
