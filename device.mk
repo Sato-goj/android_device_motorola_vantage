@@ -87,6 +87,9 @@ ODM_MANIFEST_N_FILES := \
     device/motorola/sm8845-common/vintf/manifest_ss.xml
 
 # Wi-Fi
+PRODUCT_COPY_FILES += \
+    device/motorola/sm8845-common/configs/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini
+
 PRODUCT_PACKAGES += \
     firmware_wlan_mac.bin_symlink_vantage
 
