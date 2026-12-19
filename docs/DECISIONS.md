@@ -46,19 +46,27 @@ Newest entries at the bottom. Status is one of: decided, open, done.
   repository outside crdroidandroid, LineageOS and TheMuppets. Bare names are therefore correct for the
   official future, and unofficial builds use `docs/local_manifests/vantage.xml` instead.
 
-## D-004: hardware/motorola comes from crDroid, missing pieces are picked from LineageOS
+## D-004: hardware/motorola comes from crDroid, unchanged
 
 - Date: 2026-12-19
-- Status: open, waiting for a fork of crdroidandroid/android_hardware_motorola
-- Problem: sm8845-common uses parts of hardware/motorola that crDroid's 17.0 copy does not have but
-  LineageOS lineage-24.0 does: `packages/MotoExtTelephony` (in PRODUCT_PACKAGES of common.mk),
-  `interfaces/motorola/aidl` and `sensors/AlsFilterSubHal.cpp`. crDroid's copy has the crDroid-only
-  `packages/MotoNrEnabler`. Both have `packages/MotoActions` (chop-chop and other gestures).
-- Decision: keep the dependency on crDroid's repository, fork it, cherry-pick the LineageOS commits
-  that add the missing pieces with `git cherry-pick -x`, and offer them to crDroid as a pull request.
-- Rejected: pointing the dependency at LineageOS/android_hardware_motorola. roomservice would allow it
-  (target path contains "hardware"), but crDroid Motorola devices would then disagree on one shared repo
-  and MotoNrEnabler would be lost.
+- Status: done (sm8845-common "Use crDroid's MotoNrEnabler package name"; vantage local manifest)
+- Problem: the upstream trees were written against LineageOS lineage-24.0's hardware/motorola. Compared
+  with crDroid 17.0's copy, LineageOS has three extra pieces:
+  - `packages/MotoExtTelephony`: LineageOS's rename of `MotoNrEnabler` (6b0714b47e5a). crDroid still
+    uses the old name. The rename touched only the module name, label and log tags. The one other
+    LineageOS change crDroid lacks, 9b42387f9602 "Add legacy sim switching", is for early eSIM Motorola
+    phones and is off unless `config_enableLegacySimSwitch` is overlaid, which these trees do not do.
+  - `interfaces/motorola/aidl` (Motorola fingerprint AIDL V1 to V3): not referenced by the trees or blobs.
+  - `sensors/AlsFilterSubHal.cpp` (ignores notification LED bleed on the light sensor): not used here.
+  Both copies have `packages/MotoActions`, which provides chop-chop and the other Moto gestures.
+- Decision: use crDroid's repository as-is and change the one PRODUCT_PACKAGES line in sm8845-common
+  from `MotoExtTelephony` to `MotoNrEnabler`.
+- Rejected:
+  - Renaming the app in crDroid's shared repository: would break every other crDroid Motorola device
+    that lists `MotoNrEnabler`.
+  - Pointing the dependency at LineageOS/android_hardware_motorola: roomservice would allow it, but
+    crDroid Motorola devices would then disagree on one shared repository.
+  - Forking crDroid's repository for picks: nothing vantage uses is missing, so a fork adds upkeep only.
 
 ## D-005: Remove the need for tree-patches
 
