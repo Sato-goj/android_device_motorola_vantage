@@ -23,10 +23,10 @@
   <project path="vendor/motorola/vantage" name="proprietary_vendor_motorola_vantage" remote="sato-goj" revision="17.0" />
   <project path="vendor/motorola/sm8845-common" name="proprietary_vendor_motorola_sm8845-common" remote="sato-goj" revision="17.0" />
 
-  <!-- Kernel sources: still on the upstream branch until a 17.0 branch is cut -->
-  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845" name="android_kernel_motorola_sm8845" remote="sato-goj" revision="lineage-24.0-wip1" />
-  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-modules" name="android_kernel_motorola_sm8845-modules" remote="sato-goj" revision="lineage-24.0-wip1" />
-  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-devicetrees" name="android_kernel_motorola_sm8845-devicetrees" remote="sato-goj" revision="lineage-24.0-wip1" />
+  <!-- Kernel sources: 17.0 = moto-sm8845 lineage-24.0-wip1 plus the eSE commits (D-010) -->
+  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845" name="android_kernel_motorola_sm8845" remote="sato-goj" revision="17.0" />
+  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-modules" name="android_kernel_motorola_sm8845-modules" remote="sato-goj" revision="17.0" />
+  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-devicetrees" name="android_kernel_motorola_sm8845-devicetrees" remote="sato-goj" revision="17.0" />
 
   <!-- Motorola extras (MotoActions, sensors, touch): crDroid's 17.0 plus MotoPerformance (D-004, D-006).
        Back to crdroidandroid/android_hardware_motorola once that is merged there. -->
