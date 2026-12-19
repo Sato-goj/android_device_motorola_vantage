@@ -420,6 +420,7 @@ vendor/etc/thermal-engine-vantage-gb.conf
 vendor/etc/thermal-engine-vantage-mini.conf
 vendor/etc/thermal-engine-vantage-perf.conf
 vendor/etc/thermal-engine-vantage-wl.conf
+vendor/etc/thermal-engine-vantage.conf
 vendor/etc/thermal-engine.conf
 
 # Touch processing

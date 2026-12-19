@@ -65,10 +65,6 @@ PRODUCT_PACKAGES += \
     hardware.sku.XT2603-3.prop \
     hardware.sku.XT2603-4.prop
 
-# Thermal
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/thermal-engine-vantage-game-perf.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-engine-vantage.conf
-
 # PowerShare
 PRODUCT_PACKAGES += \
     vendor.lineage.powershare-service.default
