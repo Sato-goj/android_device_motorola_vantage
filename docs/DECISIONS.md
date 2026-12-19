@@ -170,3 +170,82 @@ Newest entries at the bottom. Status is one of: decided, open, done.
   to LineageOS.
 - Also: extract-utils uses a *directory* source as its dump dir and deletes the containers it
   unpacks. Always extract from a copy of the firmware (the zip), never from the original folder.
+
+## D-010: Audit of the forks against the A171SWVH.21-16-16-2 dump
+
+- Date: 2026-12-20
+- Status: done in code, not build-tested. Every fix is its own commit, so a failing one can be
+  reverted alone.
+- Scope: the Sato-goj forks as forked from moto-sm8845 lineage-24.0-wip1 (device vantage 83f4936,
+  sm8845-common 62ddd37, vendor repos 5b44b02/1256bda, kernel sm8845 0e384d49, sm8845-modules
+  fbde5c0487, sm8845-devicetrees cbd66146) compared with the stock folder built from the master
+  zip. The devicetrees branch lineage-24.0 is 48 commits behind wip1, so wip1 stays the base.
+- Vendor repos: all 4833 listed blobs match the stock files byte for byte (fixups aside). Nothing
+  was stale; the gaps were blobs that were never listed (below).
+- Fixed, by commit:
+  - sm8845-common "Ship the alor post-boot and memory init scripts": SM8845 is alor (soc_id
+    685/727); only the canoe post-boot scripts were shipped, so walt, core_ctl, bus_dcvs, s2idle
+    and LPM deep idle were never set up. The zram fixup pointed at the wrong script.
+  - sm8845-common "Enable the Thales StrongBox services on alor" and devicetrees "vantage: Add the
+    ST54 eSE reset GPIO node" (GPIO 84, decoded from the stock dtbo; QCOM's QRD uses 101): the
+    keymint-strongbox and weaver services were declared disabled and nothing enabled them.
+  - sm8845-modules "st54spi_gpio: Build against kernel 6.12" and "Add a Kleaf build as
+    stm_st54se_gpio", sm8845 "kleaf: Build the ST54 eSE GPIO module", sm8845-common "Load the ST54
+    eSE GPIO module from vendor_dlkm".
+  - sm8845-common fstab: mount odm (built but never mounted), drop f2fs whint_mode (gone in
+    6.12), check persist, mount soccp firmware.
+  - sm8845-common "Rebase ueventd.rc on stock vantage": the file was sm8550's.
+  - sm8845-common "Use alor's CPU layout in charge-only mode": it configured a policy3 that does
+    not exist here and left deep idle off.
+  - sm8845-common "Use stock vantage's kernel command line options" (powersave + WALT midpoint
+    at boot, as stock).
+  - sm8845-common "Drop the dead libwfdservice audio.common fixup" (duplicate dict key).
+  - vantage "Run the Goodix THP touch daemon": without odm_tsc and its libraries nothing turned
+    the THP raw frames into touches.
+  - vantage "Take the kernel repositories from their 17.0 branches" (local manifest).
+  - Vendor repositories: proprietary_vendor_motorola_sm8845-common "Add the alor post-boot and
+    memory init scripts", "Add the StrongBox enabler scripts" and "Remove the unlisted
+    libjc_keymint-thales blob"; proprietary_vendor_motorola_vantage "Add the Goodix THP touch
+    daemon and its libraries". Every new blob is byte-identical to stock, except the fixed-up
+    init.kernel.post_boot-memory.sh. Each vendor commit pairs with one device commit, so a fix
+    can be reverted on both sides without touching another.
+- Commit messages: every commit of this audit has What / Why / Source / Tested / Revert if
+  sections. "Revert if" names the symptom that points at the commit and the commits that must be
+  reverted with it, so a revert message can quote the evidence.
+- How the vendor repositories were updated, since a full regeneration does not reproduce them:
+  - sm8845-common: `extract-files.py --only-common -n --skip-firmware -s <section>` for the two
+    new sections only, then tree-patches 0002, 0005 and 0006. A full extraction needs the AOSP JDK
+    (`prebuilts/jdk/jdk21`) for the WfdCommon.jar apktool fixup, which exists only in a full
+    source tree.
+  - vantage: full extraction (all blobs came out identical), then only the new module hunks
+    were taken from the regenerated makefiles. Regenerating vantage's Android.bp brings back
+    the V4 NDK prebuilts and drops a comment that tree-patch 0003 and earlier commits put there.
+  - New files from Windows need `git update-index --chmod=+x` for vendor/bin (core.filemode is
+    false there).
+  - tools/vantage-stock make_dump.sh: partition trees are now copied and made writable instead of
+    hard-linked. With hard links, extract-utils failed twice: it could not move system/system in
+    the dump (EACCES), and the blobs it copied into the vendor repositories kept the read-only
+    mode, so patchelf could not apply the fixups. Both runs were reverted with git; the stock
+    files' contents were never written. One chmod in a first fix did reach the hard-linked stock
+    firmware images (mode only); the stock folder was made read-only again and verify_stock.py
+    passed on 2026-12-20.
+- Open, not fixed in this round:
+  - NFC. Stock loads stm_nfc_i2c.ko, an ST driver version 2.2.0.19 that reads `irq-gpios`,
+    `reset-gpios` and `clkreq-gpios` and links against smcinvoke and pinctrl-msm. The only source
+    here, sm8845-modules motorola/drivers/nfc/st21nfc (2.0.4), reads `st,irq_gpio` and friends and
+    has no BUILD.bazel. Stock's NFC devicetree is QCOM's `qcom/nfc/st/alor-nfc-common-gpios.dtsi`
+    unchanged (qupv3_se0_i2c, GPIOs 47/34/35, BOB1 nvmem cell). Next step: port a current
+    st21nfc driver (for example Pixel's kernel/google-modules/nfc st21nfc.c), build it as
+    stm_nfc_i2c, include that dtsi from alor-vantage-products-common-overlay.dtsi and list the
+    module after the build proves it.
+  - init.mmi.overlay.rc still has sm8550 paths (`soc:qcom,pmic_glink` where stock has
+    `soc:pmic-glink`), so its factory tcmd chown/chmod lines miss. Rebase it on stock's file.
+  - vendor_dlkm modules.load lists anc_fps_mmi, aw882xx_dlkm, cam_aw37004, goodix_fod_mmi and
+    qpace_drv, which stock vantage does not load (they look like avr's); harmless. The first-stage
+    list has 335 modules against stock's 120; it works, so it is left alone.
+  - init.qcom.post_boot.sh differs from stock (its canoe case is stock's pineapple case). It does
+    no CPU setup on canoe, so it does not fight the alor scripts; this answers D-008's question.
+  - BOARD_AVB_ROLLBACK_INDEX is 37, stock's vbmeta has 10. No effect while the bootloader is
+    unlocked; origin unknown.
+  - Stock vbmeta also hashes pvmfw (protected VMs); ours does not.
+  - Not compared yet: VINTF manifests, the prop files and power_profile.
