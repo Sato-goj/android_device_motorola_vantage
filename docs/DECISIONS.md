@@ -67,6 +67,10 @@ Newest entries at the bottom. Status is one of: decided, open, done.
   - Pointing the dependency at LineageOS/android_hardware_motorola: roomservice would allow it, but
     crDroid Motorola devices would then disagree on one shared repository.
   - Forking crDroid's repository for picks: nothing vantage uses is missing, so a fork adds upkeep only.
+- Update (2026-12-19): D-006 adds a new package, MotoPerformance, to hardware/motorola. The repository
+  is now forked to Sato-goj/android_hardware_motorola (branch 17.0 = crDroid 17.0 + our commits on
+  top) and the local manifest points there. Nothing from LineageOS was picked; the decision above
+  still holds for everything else. The fork is meant to go away once crDroid merges MotoPerformance.
 
 ## D-005: Remove the need for tree-patches
 
@@ -80,15 +84,51 @@ Newest entries at the bottom. Status is one of: decided, open, done.
   `proprietary-files.txt` when a source-built module already installs the same path, so the vendor
   repositories come out clean from extract-files and `vendor/st` stays untouched.
 
-## D-006: Thermal profile installed as the default
+## D-006: Thermal profiles: stock everyday default plus a user switch
 
 - Date: 2026-12-19
-- Status: open
-- Observation: vantage `device.mk` installs `configs/thermal-engine-vantage-game-perf.conf` as
-  `vendor/etc/thermal-engine-vantage.conf`, so the game-performance thermal profile is the everyday one.
-- Concern: faster, but hotter and heavier on battery. crDroid's rules forbid changing stock hardware
-  limits, so before an official release this must match stock behaviour or be justified.
-- Next step: compare with the stock `thermal-engine-vantage.conf` from the A171SWVH.21-16-16-2 dump.
+- Status: done in code, not build-tested (vantage "Ship the stock everyday thermal profile";
+  hardware/motorola "sepolicy: Add a property for the thermal-engine profile" and "MotoPerformance:
+  Add a Motorola thermal profile switch"; sm8845-common "Switch thermal-engine profiles with
+  MotoPerformance")
+- Problem: upstream installed Motorola's game-performance profile as
+  `vendor/etc/thermal-engine-vantage.conf`, the file thermal-engine-v2 uses all day. Asked for: best
+  performance *and* battery life, with a choosable mode, built properly in hardware/motorola.
+- What stock does (from the A171SWVH.21-16-16-2 dump):
+  - thermal-engine-v2 loads `thermal-engine-<target>.conf` when `vendor.thermal.mode` is empty and
+    `thermal-engine-<target>-<mode>.conf` otherwise; `init_thermal-engine-v2.rc` restarts it on every
+    change.
+  - Stock ships its own everyday `thermal-engine-vantage.conf`: CPU caps start at 40 C front temp, at
+    1.90/1.86 GHz. The game-perf profile starts at 42 C and caps at 2.36/2.48 GHz.
+  - Motorola's framework (`MotoSxfService` in services.jar) switches profiles by context through the
+    `motosxf` daemon (`init.maxe.rc`: `vendor.motosxf.mode` -> `vendor.thermal.mode`). Its configs,
+    `product/etc/app_opt_config-vantage.xml` and `game_opt_config-vantage.xml`, use: `gb` for games in
+    normal mode, `game-perf` in perf mode, Battery Saver in powersave mode, `camera` while the camera
+    is used, `fastc`/`wl` while fast/wireless charging, `perf` for heavy apps.
+- Decision:
+  - The everyday file is stock's own again.
+  - New hardware/motorola package MotoPerformance (Settings > Battery and a Quick Settings tile):
+    Battery / Balanced / Performance. Battery is Android's Battery Saver. A service picks the
+    profile: camera open -> `camera`; Battery Saver -> stock default; game in front -> `gb`, or
+    `game-perf` in Performance; wireless/fast charging -> `wl`/`fastc`; Performance -> `perf`;
+    otherwise stock default. Games, camera and charging can each be turned off.
+  - The app publishes a name in `sys.moto.thermal.mode` (Treble forbids a system app from setting a
+    vendor property). sm8845-common's `init.mmi.rc` maps each known name to `vendor.thermal.mode`,
+    one trigger per name, with SELinux matching stock's `vendor_mot_thermal_prop` rules.
+- Why no kernel change: crDroid forbids changing stock CPU/GPU frequencies or voltages, and none is
+  needed. thermal-engine applies its limits through the kernel's existing cooling devices, so every
+  mode here is one of Motorola's own stock profiles.
+- Rejected:
+  - Keeping game-perf as the default: more heat and drain all day for no everyday gain.
+  - Copying `${sys.moto.thermal.mode}` straight through: init refuses to expand an empty property
+    (the default case), and any string would become part of a config path read by a root daemon.
+  - Shipping Motorola's motosxf daemon: it needs Motorola's framework service to drive it.
+  - Building the switch into MotoActions: it is the gestures app; a separate package lets other
+    Motorola devices opt in, and keeps it reviewable for crDroid.
+- To verify on device: `getprop sys.moto.thermal.mode` and `vendor.thermal.mode` while opening a game,
+  the camera and a charger; thermal-engine's "Using ... config file" log after each switch; that
+  `setprop vendor.thermal.mode ""` in init really clears it.
+- Follow-up: Battery Saver only lowers CPU power if `powerhint.json` handles LOW_POWER (D-008).
 
 ## D-007: Moto Camera next to Aperture
 
@@ -98,3 +138,35 @@ Newest entries at the bottom. Status is one of: decided, open, done.
   Camera is allowed in addition.
 - Next step: identify the Moto Camera APK and the Motorola framework pieces it needs in the dump, and
   add them to `proprietary-files.txt` with the reason for each entry.
+
+## D-008: powerhint.json describes the wrong CPU layout
+
+- Date: 2026-12-19
+- Status: open
+- Problem: sm8845-common `configs/powerhint.json` came from sm8550 (kalama, imported from taro in
+  2024) and drives `cpu0`, `cpu3`, `cpu7` and `policy0/3/7`. This SoC (alor, SM8845) has two clusters:
+  `policy0` = cpu0-5 and `policy6` = cpu6-7 (stock `init.kernel.post_boot-alor_default_6_2.sh`;
+  thermal-engine also names only cpu-cluster0/1). So:
+  - the "big cluster" nodes on `cpu3` write the same policy as the "little" nodes on `cpu0`, and the
+    last write wins;
+  - the `policy3`/`policy7` walt paths do not exist.
+  - It has no LOW_POWER action, so Battery Saver (the Battery profile in D-006) does not reach the CPU.
+- Next step: rewrite the CPU nodes for policy0/policy6 using stock values (post_boot scripts, the
+  perf HAL configs in `vendor/etc/perf`, and Motorola's own cap pairs in `game_opt_config-vantage.xml`).
+  Add a LOW_POWER action within stock frequencies. Check whether the tree's
+  `init.qcom.post_boot.sh` (an old msm_thermal script) should give way to stock's
+  `init.kernel.post_boot-alor*.sh`.
+
+## D-009: Blob extraction needs a fixed extract-utils
+
+- Date: 2026-12-19
+- Status: decided (local commit in tools/extract-utils, not pushed anywhere)
+- Problem: extract-utils lineage-24.0 maps images with `ACCESS_READ | MAP_PRIVATE`, which in Python is
+  `ACCESS_COPY`, a writable map. Linux refuses one larger than RAM plus swap, so on any machine with
+  less than about 31 GB of RAM plus swap every partition of the 31 GB `super.img` fails with
+  "Cannot allocate memory".
+- Decision: map read-only and read headers with ctypes `from_buffer_copy()` (commit "extract_utils:
+  Map images read-only instead of copy-on-write"). Carry it on the build server until it is offered
+  to LineageOS.
+- Also: extract-utils uses a *directory* source as its dump dir and deletes the containers it
+  unpacks. Always extract from a copy of the firmware (the zip), never from the original folder.
