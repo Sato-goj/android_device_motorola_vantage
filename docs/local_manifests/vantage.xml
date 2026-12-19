@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Unofficial crDroid 17.0 builds of the Motorola Signature (vantage).
+
+  crDroid's roomservice only fetches repositories from the crdroidandroid,
+  LineageOS and TheMuppets organizations, so until these repositories move
+  to crdroidandroid they are listed here instead.
+
+  Use: copy to .repo/local_manifests/vantage.xml, then repo sync.
+  See docs/DECISIONS.md D-003.
+-->
+<manifest>
+  <remote name="sato-goj" fetch="https://github.com/Sato-goj/" />
+
+  <!-- Kernel 6.12 platform (AOSP kernel/common + Kleaf), same include roomservice adds -->
+  <include name="manifests/snippets/kernel-6.12.xml" />
+
+  <!-- Device trees -->
+  <project path="device/motorola/vantage" name="android_device_motorola_vantage" remote="sato-goj" revision="17.0" />
+  <project path="device/motorola/sm8845-common" name="android_device_motorola_sm8845-common" remote="sato-goj" revision="17.0" />
+
+  <!-- Vendor blobs. vantage stores its 21 firmware images with Git LFS, so run repo init with the git-lfs option. -->
+  <project path="vendor/motorola/vantage" name="proprietary_vendor_motorola_vantage" remote="sato-goj" revision="17.0" />
+  <project path="vendor/motorola/sm8845-common" name="proprietary_vendor_motorola_sm8845-common" remote="sato-goj" revision="17.0" />
+
+  <!-- Kernel sources: still on the upstream branch until a 17.0 branch is cut -->
+  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845" name="android_kernel_motorola_sm8845" remote="sato-goj" revision="lineage-24.0-wip1" />
+  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-modules" name="android_kernel_motorola_sm8845-modules" remote="sato-goj" revision="lineage-24.0-wip1" />
+  <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-devicetrees" name="android_kernel_motorola_sm8845-devicetrees" remote="sato-goj" revision="lineage-24.0-wip1" />
+
+  <!-- Motorola extras: crDroid's repo plus the LineageOS picks (D-004). Fork pending. -->
+  <project path="hardware/motorola" name="android_hardware_motorola" remote="sato-goj" revision="17.0" />
+</manifest>
