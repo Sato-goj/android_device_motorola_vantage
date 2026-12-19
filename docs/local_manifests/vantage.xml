@@ -28,6 +28,7 @@
   <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-modules" name="android_kernel_motorola_sm8845-modules" remote="sato-goj" revision="lineage-24.0-wip1" />
   <project path="kernel/platform/kernel-6.12/vendor/motorola/sm8845-devicetrees" name="android_kernel_motorola_sm8845-devicetrees" remote="sato-goj" revision="lineage-24.0-wip1" />
 
-  <!-- Motorola extras (MotoActions, sensors, touch): crDroid's own repository, as an official build gets it (D-004) -->
-  <project path="hardware/motorola" name="crdroidandroid/android_hardware_motorola" remote="crdroid" revision="17.0" />
+  <!-- Motorola extras (MotoActions, sensors, touch): crDroid's 17.0 plus MotoPerformance (D-004, D-006).
+       Back to crdroidandroid/android_hardware_motorola once that is merged there. -->
+  <project path="hardware/motorola" name="android_hardware_motorola" remote="sato-goj" revision="17.0" />
 </manifest>

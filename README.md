@@ -36,6 +36,7 @@ Decisions that span several commits or repositories are recorded in [docs/DECISI
 | kernel/platform/kernel-6.12/vendor/motorola/sm8845 | [Sato-goj/android_kernel_motorola_sm8845](https://github.com/Sato-goj/android_kernel_motorola_sm8845) |
 | kernel/platform/kernel-6.12/vendor/motorola/sm8845-modules | [Sato-goj/android_kernel_motorola_sm8845-modules](https://github.com/Sato-goj/android_kernel_motorola_sm8845-modules) |
 | kernel/platform/kernel-6.12/vendor/motorola/sm8845-devicetrees | [Sato-goj/android_kernel_motorola_sm8845-devicetrees](https://github.com/Sato-goj/android_kernel_motorola_sm8845-devicetrees) |
+| hardware/motorola | [Sato-goj/android_hardware_motorola](https://github.com/Sato-goj/android_hardware_motorola) (crDroid 17.0 + MotoPerformance, see D-006) |
 
 ## Building (unofficial)
 
