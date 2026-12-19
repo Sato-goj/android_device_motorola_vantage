@@ -1,0 +1,2 @@
+# Goodix THP raw frame and touch report nodes
+type thp_device, dev_type;

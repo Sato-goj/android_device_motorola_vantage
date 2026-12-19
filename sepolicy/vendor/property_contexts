@@ -1,0 +1,3 @@
+# Motorola touch
+persist.vendor.touch.    u:object_r:vendor_mot_touchscreen_prop:s0
+ro.vendor.touch.         u:object_r:vendor_mot_touchscreen_prop:s0

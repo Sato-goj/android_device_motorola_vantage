@@ -1,0 +1,5 @@
+# Goodix THP configuration and firmware copied from /vendor/etc/thp
+type vendor_touch_data_file, file_type, data_file_type;
+
+# Touch recordings
+type touchRec_data_file, file_type, data_file_type;

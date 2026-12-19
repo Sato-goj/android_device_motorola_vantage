@@ -46,6 +46,49 @@ on boot
     chmod 0660 /sys/class/touchscreen/primary/gesture
     chown system system /sys/class/touchscreen/primary/sample
     chmod 0660 /sys/class/touchscreen/primary/sample
+    chown system system /sys/class/touchscreen/primary/stowed
+    chmod 0660 /sys/class/touchscreen/primary/stowed
+    chown system system /sys/class/touchscreen/primary/log_trigger
+    chmod 0660 /sys/class/touchscreen/primary/log_trigger
+    chown system vendor_tcmd /sys/class/touchscreen/primary/fp_int
+    chmod 0660 /sys/class/touchscreen/primary/fp_int
+    chown system system /sys/class/touchscreen/primary/stylus_mode
+    chmod 0660 /sys/class/touchscreen/primary/stylus_mode
+    chown system system /sys/class/touchscreen/primary/pocket_mode
+    chmod 0660 /sys/class/touchscreen/primary/pocket_mode
+    chown system system /sys/class/touchscreen/primary/ble_broadcast
+    chmod 0660 /sys/class/touchscreen/primary/ble_broadcast
+    chown system system /sys/class/touchscreen/primary/hardware_status
+    chmod 0660 /sys/class/touchscreen/primary/hardware_status
+    chown system system /sys/class/touchscreen/primary/pen_info
+    chmod 0660 /sys/class/touchscreen/primary/pen_info
+    chown system system /sys/class/touchscreen/primary/timestamp
+    chmod 0660 /sys/class/touchscreen/primary/timestamp
+    chown system system /sys/class/touchscreen/primary/device_id
+    chmod 0660 /sys/class/touchscreen/primary/device_id
+    chown system system /sys/class/touchscreen/primary/stylus_report_rate
+    chmod 0660 /sys/class/touchscreen/primary/stylus_report_rate
+
+    # Goodix THP: odm_tsc reads its configuration and firmware from
+    # /data/vendor/touchscreen/fw. /dev/thp and /dev/input_agent get their
+    # owner and mode from ueventd.rc (system, 0666 and 0660), so the stock
+    # chmod 0777 is not repeated here.
+    mkdir /data/vendor/touchscreen 0750 system system
+    chown system system /data/vendor/touchscreen
+    mkdir /data/vendor/touchscreen/fw 0750 system system
+    mkdir /data/vendor/touchscreen/logs 0750 system system
+    copy /vendor/etc/thp/goodix_config.cfg /data/vendor/touchscreen/fw/goodix_config.cfg
+    copy /vendor/etc/thp/goodix_firmware.bin /data/vendor/touchscreen/fw/goodix_firmware.bin
+    copy /vendor/etc/thp/thp_cfg_9916.bin /data/vendor/touchscreen/fw/thp_cfg_9916.bin
+    copy /vendor/etc/thp/odm_tsc_cfg.ini /data/vendor/touchscreen/fw/odm_tsc_cfg.ini
+    chmod 0640 /data/vendor/touchscreen/fw/goodix_config.cfg
+    chown system system /data/vendor/touchscreen/fw/goodix_config.cfg
+    chmod 0640 /data/vendor/touchscreen/fw/goodix_firmware.bin
+    chown system system /data/vendor/touchscreen/fw/goodix_firmware.bin
+    chmod 0640 /data/vendor/touchscreen/fw/thp_cfg_9916.bin
+    chown system system /data/vendor/touchscreen/fw/thp_cfg_9916.bin
+    chmod 0640 /data/vendor/touchscreen/fw/odm_tsc_cfg.ini
+    chown system system /data/vendor/touchscreen/fw/odm_tsc_cfg.ini
 
     #change vibrator test node file access permission
     chmod 0660 /sys/class/qcom-haptics/enable_play
@@ -60,6 +103,12 @@ on boot
     chmod 0660 /sys/class/power_supply/wireless/device/wlc_light_ctl
     chmod 0660 /sys/class/power_supply/wireless/device/wlc_fan_speed
 
+service odm_tsc /vendor/bin/odm_tsc
+    class core
+    user system
+    group system
+    capabilities SYS_NICE
+
 service vendor.capsense_reset /vendor/bin/capsense_reset
    class core
    user system
@@ -73,6 +122,7 @@ service vendor.mmi-cap-sh /vendor/bin/init.mmi.cap.sh
 
 on property:sys.boot_completed=1
     start vendor.capsense_reset
+    start odm_tsc
     #change adsp pmic test command file access permission
     chown vendor_tcmd system /sys/devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/tcmd
     chown vendor_tcmd system /sys/devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/force_pmic_icl

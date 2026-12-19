@@ -1,0 +1,8 @@
+# Goodix THP touch
+/(vendor|system/vendor)/bin/odm_tsc    u:object_r:odm_tsc_exec:s0
+/dev/input_agent                       u:object_r:thp_device:s0
+/dev/input_agent1                      u:object_r:thp_device:s0
+/dev/thp                               u:object_r:thp_device:s0
+/dev/thp1                              u:object_r:thp_device:s0
+/data/vendor/touchrec(/.*)?            u:object_r:touchRec_data_file:s0
+/data/vendor/touchscreen(/.*)?         u:object_r:vendor_touch_data_file:s0
