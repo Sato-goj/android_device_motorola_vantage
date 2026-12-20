@@ -36,15 +36,23 @@ Newest entries at the bottom. Status is one of: decided, open, done.
 - Tools: LineageOS `android_tools_extract-utils` and `android_prebuilts_extract-tools` (lineage-24.0),
   the same ones crDroid 17.0's manifest uses. crDroid's own extract-utils fork is stale (branch 14.0, 2023).
 
-## D-003: crdroid.dependencies with bare names; local manifest for unofficial builds
+## D-003: crdroid.dependencies with crdroidandroid/ names; local manifest for unofficial builds
 
-- Date: 2026-12-19
-- Status: done (commits "Rename lineage.dependencies to crdroid.dependencies" in vantage and sm8845-common)
-- Decision: rename `lineage.dependencies` to `crdroid.dependencies` and keep bare repository names.
+- Date: 2026-12-19, corrected 2026-12-20
+- Status: done (commits "Rename lineage.dependencies to crdroid.dependencies", then "Name crDroid's
+  organization in crdroid.dependencies", in vantage and sm8845-common)
+- Decision: rename `lineage.dependencies` to `crdroid.dependencies` and write every repository as
+  `crdroidandroid/<name>`, as official crDroid 17.0 trees do (cupid, Spacewar, benz).
 - Why: crDroid's roomservice (crdroidandroid/android_vendor_crdroid 17.0, `build/tools/roomservice.py`)
-  only reads `crdroid.dependencies`, maps bare names to the crdroidandroid org, and rejects any
-  repository outside crdroidandroid, LineageOS and TheMuppets. Bare names are therefore correct for the
-  official future, and unofficial builds use `docs/local_manifests/vantage.xml` instead.
+  only reads `crdroid.dependencies` and runs it on every lunch. `fetch_dependencies()` passes each
+  entry through `validate_repository()` before it looks at the manifest, and that rejects any name
+  without crdroidandroid, LineageOS or TheMuppets in it. Unofficial builds use
+  `docs/local_manifests/vantage.xml`; roomservice then finds every path in the manifest and syncs nothing.
+- Correction: the first version kept bare names, on the reading that roomservice maps them to the
+  crdroidandroid org. It does so only in `add_to_manifest()`, after validation, and with a remote
+  called `crdroidandroid` that crDroid's manifest does not define (its remote is `crdroid`). With bare
+  names every lunch printed "Unsupported repository org" and roomservice exited 1. lunch ignores that
+  exit code, so builds were not affected, except scripts running under `set -e`.
 
 ## D-004: hardware/motorola comes from crDroid, unchanged
 
