@@ -43,11 +43,16 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    # Built against the Android 16 vendor libtinyxml2, which matches
+    # hardware/lineage/compat's libtinyxml2-v36 (see sm8845-common). The camera
+    # provider and camx.provider-impl inherited from rtwo do not link tinyxml2
+    # here; these are the vantage blobs that do.
     (
-        'vendor/bin/hw/vendor.qti.camera.provider-service_64',
-        'vendor/lib64/camx.provider-impl.so',
+        'vendor/lib64/camera/components/com.qti.node.fd.so',
+        'vendor/lib64/hw/camera.qcom.core.so',
+        'vendor/lib64/libcamxdumpinforecorder.so',
     ): blob_fixup()
-        .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
+        .replace_needed('libtinyxml2.so', 'libtinyxml2-v36.so'),
     # Built against the older camera AIDL generations (offlinecamera V2, which
     # reexports camera.device-V2, and allocator V1); the in-tree camx/gralloc
     # stack builds camera.device-V3 and allocator-V2, and both audio/camera
