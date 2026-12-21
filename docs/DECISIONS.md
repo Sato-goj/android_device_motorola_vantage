@@ -137,6 +137,15 @@ Newest entries at the bottom. Status is one of: decided, open, done.
   the camera and a charger; thermal-engine's "Using ... config file" log after each switch; that
   `setprop vendor.thermal.mode ""` in init really clears it.
 - Follow-up: Battery Saver only lowers CPU power if `powerhint.json` handles LOW_POWER (D-008).
+- Imports (Dec 21, 2026): every stock profile starts with `import te/vsensors`, `te/mdm` and
+  (most) `te/dsp`, which stock ships in `vendor/etc/te/`. The list did not have them, so no profile
+  had `FRONT_TEMP`, `BACK_TEMP`, `SPK_TEMP`, the charge override/freeze sections or the modem and
+  CDSP monitors. All three are now shipped byte for byte from stock. Upstream 589f63f ("Define the
+  front and back virtual thermal sensors") hit the same gap but inlined two sensors into the
+  game-perf copy this tree no longer has, using other sensors and weights than vantage's stock
+  `vsensors` (msm/cam/wifi/pa1-therm 40/20/20/20 with a -4 C offset, where stock uses
+  cam/mchg/quiet-therm 80/10/10). So that pick was skipped. All sensors the imports read exist as
+  thermal zones in `alor-vantage-thermal-overlay.dtsi`.
 
 ## D-007: Moto Camera next to Aperture
 

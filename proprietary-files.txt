@@ -412,6 +412,9 @@ vendor/etc/sensors/config/sns_tilt_to_wake.json
 vendor/etc/sensors/sns_reg_config
 
 # Thermal engine - configs
+vendor/etc/te/dsp
+vendor/etc/te/mdm
+vendor/etc/te/vsensors
 vendor/etc/thermal-engine-vantage-aifastc.conf
 vendor/etc/thermal-engine-vantage-camera.conf
 vendor/etc/thermal-engine-vantage-fastc.conf
