@@ -19,7 +19,7 @@
          -2 is invalid so setting will resort to int value specified above.
          Set this to 0.0 to allow screen to go to minimal brightness.
          The user is forbidden from setting the brightness below this level. -->
-    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.026506964</item>
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.025907</item>
 
     <!-- Maximum screen brightness allowed by the power manager.
          -2 is invalid so setting will resort to int value specified above.
@@ -30,7 +30,7 @@
     <!-- Default screen brightness setting set.
          -2 is invalid so setting will resort to int value specified above.
          Must be in the range specified by minimum and maximum. -->
-    <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.38188976</item>
+    <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.38189</item>
 
     <!-- Stability requirements in milliseconds for accepting a new brightness level.  This is used
          for debouncing the light sensor.  Different constants are used to debounce the light sensor
@@ -44,7 +44,7 @@
          timeout expires.  May be less than the minimum allowed brightness setting
          that can be set by the user. -->
     <integer name="config_screenBrightnessDim">1</integer>
-    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.026506964</item>
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.025907</item>
 
     <!-- Array of light sensor lux values to define our levels for auto backlight brightness support.
          The N entries of this array define N + 1 control points as follows:
@@ -69,17 +69,19 @@
     <integer-array name="config_autoBrightnessLevels">
         <item>2</item>
         <item>4</item>
-        <item>5</item>
         <item>10</item>
+        <item>20</item>
         <item>40</item>
         <item>100</item>
         <item>325</item>
         <item>1250</item>
         <item>3500</item>
-        <item>5500</item>
+        <item>5000</item>
         <item>10000</item>
-        <item>50000</item>
+        <item>20000</item>
+        <item>80000</item>
         <item>100000</item>
+        <item>200000</item>
     </integer-array>
 
     <!-- Array of desired screen brightness in nits corresponding to the lux values
@@ -96,19 +98,21 @@
          overridden in platform specific overlays -->
     <array name="config_autoBrightnessDisplayValuesNits">
         <item>3</item>
-        <item>7</item>
         <item>10</item>
-        <item>12</item>
-        <item>24</item>
+        <item>16</item>
+        <item>32</item>
+        <item>64</item>
         <item>82</item>
-        <item>96</item>
-        <item>130</item>
+        <item>90</item>
+        <item>105</item>
         <item>192</item>
-        <item>325</item>
+        <item>412</item>
         <item>500</item>
         <item>700</item>
-        <item>800</item>
         <item>1000</item>
+        <item>1200</item>
+        <item>1600</item>
+        <item>1850</item>
     </array>
 
     <!-- An array describing the screen's backlight values corresponding to the brightness
@@ -117,18 +121,20 @@
          This array should be equal in size to config_screenBrightnessBacklight. -->
     <integer-array name="config_screenBrightnessBacklight">
         <item>7</item>
-        <item>27</item>
-        <item>33</item>
+        <item>30</item>
         <item>37</item>
-        <item>52</item>
-        <item>95</item>
-        <item>103</item>
-        <item>118</item>
-        <item>141</item>
-        <item>182</item>
-        <item>219</item>
-        <item>233</item>
-        <item>241</item>
+        <item>51</item>
+        <item>67</item>
+        <item>75</item>
+        <item>78</item>
+        <item>84</item>
+        <item>113</item>
+        <item>160</item>
+        <item>179</item>
+        <item>207</item>
+        <item>229</item>
+        <item>237</item>
+        <item>252</item>
         <item>255</item>
     </integer-array>
 
@@ -141,19 +147,21 @@
          This array should be equal in size to config_screenBrightnessBacklight -->
     <array name="config_screenBrightnessNits">
         <item>3</item>
-        <item>7</item>
         <item>10</item>
-        <item>12</item>
-        <item>24</item>
+        <item>16</item>
+        <item>32</item>
+        <item>64</item>
         <item>82</item>
-        <item>96</item>
-        <item>130</item>
+        <item>90</item>
+        <item>105</item>
         <item>192</item>
-        <item>325</item>
+        <item>412</item>
         <item>500</item>
         <item>700</item>
-        <item>800</item>
         <item>1000</item>
+        <item>1200</item>
+        <item>1600</item>
+        <item>1850</item>
     </array>
 
     <!-- ComponentName of a dream to show whenever the system would otherwise have
@@ -230,14 +238,11 @@
 
          @see https://www.w3.org/TR/SVG/paths.html#PathData
          -->
-    <string name="config_mainBuiltInDisplayCutout" translatable="false">M -35,0 L 35,0 L 35,112 L -35,112 Z</string>
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M -50,0 L 50,0 L 50,130 L -50,130 Z</string>
 
     <!-- The stable device width and height in pixels. If these aren't set to a positive number
          then the device will use the width and height of the default display the first time it's
          booted.  -->
-    <integer name="config_stableDeviceDisplayWidth">1080</integer>
-    <integer name="config_stableDeviceDisplayHeight">2400</integer>
-
     <!-- Enable Zram writeback feature to allow unused pages in zram be written to flash. -->
     <bool name="config_zramWriteback">true</bool>
 
@@ -255,14 +260,12 @@
          the brightness value is negative, only the lux threshold is applied. -->
     <!-- Low zone brightness thresholds in the range [0, 255] -->
     <integer-array name="config_brightnessThresholdsOfPeakRefreshRate">
-        <item>68</item>
-        <item>82</item>
+        <item>-1</item>
     </integer-array>
 
     <!-- Low zone lux thresholds -->
     <integer-array name="config_ambientThresholdsOfPeakRefreshRate">
         <item>-1</item>
-        <item>70</item>
     </integer-array>
 
     <!-- List of biometric sensors on the device, in decreasing strength. Consumed by AuthService
@@ -275,8 +278,8 @@
 
     <!-- The properties of a UDFPS sensor in pixels, in the order listed below: -->
     <integer-array name="config_udfps_sensor_props">
-        <item>540</item> <!-- sensorLocationX -->
-        <item>2141</item> <!-- sensorLocationY -->
+        <item>611</item> <!-- sensorLocationX -->
+        <item>2066</item> <!-- sensorLocationY -->
         <item>91</item> <!-- sensorRadius -->
     </integer-array>
 
