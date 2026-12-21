@@ -4,11 +4,8 @@
 #
 
 # Boot animation
-TARGET_SCREEN_HEIGHT := 3200
-TARGET_SCREEN_WIDTH := 1440
-
-# Screen
-TARGET_SCREEN_DENSITY := 480
+TARGET_SCREEN_HEIGHT := 2780
+TARGET_SCREEN_WIDTH := 1264
 
 # AAPT
 PRODUCT_AAPT_CONFIG := normal
@@ -43,9 +40,6 @@ $(call add-product-dex-preopt-module-config,MotoSignatureApp,disable)
 PRODUCT_PACKAGES += \
     init.mmi.overlay.rc
 
-# LiveDisplay
-$(call soong_config_set_bool,livedisplay_sysfs,enable_af,true)
-
 # NFC
 PRODUCT_PACKAGES += \
     com.android.nfc_extras \
@@ -54,8 +48,10 @@ PRODUCT_PACKAGES += \
 # Permissions
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_dn/android.hardware.nfc.ese.xml \
+    frameworks/native/data/etc/android.hardware.nfc.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_n/android.hardware.nfc.ese.xml \
     frameworks/native/data/etc/android.hardware.se.omapi.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_dn/android.hardware.se.omapi.ese.xml \
-    frameworks/native/data/etc/com.nxp.mifare.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/com.nxp.mifare.xml
+    frameworks/native/data/etc/android.hardware.se.omapi.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_n/android.hardware.se.omapi.ese.xml
+
 
 # Properties
 PRODUCT_PACKAGES += \
@@ -83,11 +79,14 @@ ODM_MANIFEST_N_FILES := \
 
 # Wi-Fi
 PRODUCT_COPY_FILES += \
-    device/motorola/sm8845-common/configs/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini
+    $(LOCAL_PATH)/configs/wifi/WCNSS_cfg_moto_overlay.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/peach_v2/WCNSS_cfg_moto_overlay.ini \
+    $(LOCAL_PATH)/configs/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini
 
 PRODUCT_PACKAGES += \
+    firmware_WCNSS_cfg_moto_overlay.ini_symlink_vantage \
     firmware_WCNSS_qcom_cfg.ini_symlink_vantage \
     firmware_wlan_mac.bin_symlink_vantage
+
 
 # Inherit from vendor blobs
 $(call inherit-product, vendor/motorola/vantage/vantage-vendor.mk)

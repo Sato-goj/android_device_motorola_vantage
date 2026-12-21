@@ -321,12 +321,15 @@ vendor/etc/dolby_vision.cfg
 vendor/bin/hw/android.hardware.biometrics.face-service.face-isv
 vendor/etc/init/android.hardware.biometrics.face-service.face.rc
 vendor/etc/vintf/manifest/face-default_4.xml
-vendor/lib64/android.hardware.biometrics.common-V4-ndk.so;MODULE_SUFFIX=_vendor
-vendor/lib64/android.hardware.biometrics.face-V4-ndk.so;MODULE_SUFFIX=_vendor
-vendor/lib64/android.hardware.keymaster-V4-ndk.so;MODULE_SUFFIX=_vendor
 vendor/lib64/libFaceUnlock.so
 
 # Fingerprint
+vendor/bin/hw/qfp-daemon
+vendor/etc/init/qfp-daemon.rc
+vendor/etc/permissions/qti_fingerprint_interface.xml
+vendor/etc/vintf/manifest/qfp-daemon.xml
+vendor/lib64/libqfp-service.so
+
 vendor/lib64/vendor.qti.hardware.fingerprint@1.0.so
 
 # Display panel
@@ -351,7 +354,8 @@ system/framework/com.motorola.motosignature.jar
 system/framework/moto-core_services.jar
 system/framework/moto-settings.jar
 system_ext/bin/motsettings
-system_ext/priv-app/MotorolaSettingsProvider/MotorolaSettingsProvider.apk;PRESIGNED
+system_ext/priv-app/MotorolaSettingsProvider/MotorolaSettingsProvider.apk
+
 
 # Moto Permissions
 product/etc/permissions/com.motorola.moto-uirefresh.xml
@@ -382,6 +386,8 @@ vendor/lib64/panel_als_comp_filter_vantage.so
 
 # Sensor - configs
 vendor/etc/sensors/als_comp_config.xml
+vendor/etc/sensors/als_comp_tf_small_boe_dc0.config
+vendor/etc/sensors/als_comp_tf_small_boe_dc1.config
 vendor/etc/sensors/config/bmp5_0.json
 vendor/etc/sensors/config/mot_camgest.json
 vendor/etc/sensors/config/mot_chopchop.json
@@ -425,6 +431,7 @@ vendor/etc/thermal-engine-vantage-perf.conf
 vendor/etc/thermal-engine-vantage-wl.conf
 vendor/etc/thermal-engine-vantage.conf
 vendor/etc/thermal-engine.conf
+
 
 # Touch processing
 # odm_tsc dlopens libgdix_tsc, which loads the other three; the service is

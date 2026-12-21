@@ -6,9 +6,11 @@ vendor.audio.max.temp=60.0
 vendor.audio.min.dr=5.8,5.6
 vendor.audio.min.temp=20.0
 
+# Bluetooth
+persist.vendor.qcom.bluetooth.soc=peach
+vendor.qcom.bluetooth.soc=peach
+
 # Camera
 persist.vendor.camera.physical.num=4
 ro.camera.enableCamera1MaxZsl=1
 
-# NFC
-ro.vendor.hw.nfc=st
