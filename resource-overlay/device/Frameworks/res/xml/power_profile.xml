@@ -8,8 +8,8 @@
      3-cluster (3+4+1) device with a 4600 mAh battery and were not for this hardware. -->
 <device name="Android">
     <item name="none">0</item>
-    <item name="screen.on">87.5</item>
-    <item name="screen.full">277.17</item>
+    <item name="screen.on.display0">87.5</item>
+    <item name="screen.full.display0">277.17</item>
     <item name="wifi.on">1.03</item>
     <item name="wifi.active">220.8</item>
     <item name="wifi.scan">75.98</item>
