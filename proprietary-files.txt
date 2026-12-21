@@ -435,7 +435,9 @@ vendor/etc/thp/goodix_firmware.bin
 vendor/etc/thp/odm_tsc_cfg.ini
 vendor/etc/thp/thp_cfg_9916.bin
 vendor/lib64/libgdix_afe.so
-vendor/lib64/libgdix_tsa_vantage.so
+# Stock soname is libgdix_tsa_VC0.88.01.08.so; nothing links it by that name
+# (libgdix_tsc dlopens it by file name), and check_elf_file wants the file name.
+vendor/lib64/libgdix_tsa_vantage.so;FIX_SONAME
 vendor/lib64/libgdix_tsc.so
 vendor/lib64/libgdix_tsd.so
 
