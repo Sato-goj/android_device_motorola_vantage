@@ -19,7 +19,7 @@
   <project path="device/motorola/vantage" name="android_device_motorola_vantage" remote="sato-goj" revision="17.0" />
   <project path="device/motorola/sm8845-common" name="android_device_motorola_sm8845-common" remote="sato-goj" revision="17.0" />
 
-  <!-- Vendor blobs. vantage stores its 21 firmware images with Git LFS, so run repo init with the git-lfs option. -->
+  <!-- Vendor blobs. vantage stores MotCamera4.apk with Git LFS, so run repo init with the git-lfs option. -->
   <project path="vendor/motorola/vantage" name="proprietary_vendor_motorola_vantage" remote="sato-goj" revision="17.0" />
   <project path="vendor/motorola/sm8845-common" name="proprietary_vendor_motorola_sm8845-common" remote="sato-goj" revision="17.0" />
 
