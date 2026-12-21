@@ -158,8 +158,8 @@ Newest entries at the bottom. Status is one of: decided, open, done.
 
 ## D-008: powerhint.json describes the wrong CPU layout
 
-- Date: 2026-12-19
-- Status: open
+- Date: 2026-12-19, rewritten 2026-12-21
+- Status: done in sm8845-common and vantage; needs a device test (see "Check on the device")
 - Problem: sm8845-common `configs/powerhint.json` came from sm8550 (kalama, imported from taro in
   2024) and drives `cpu0`, `cpu3`, `cpu7` and `policy0/3/7`. This SoC (alor, SM8845) has two clusters:
   `policy0` = cpu0-5 and `policy6` = cpu6-7 (stock `init.kernel.post_boot-alor_default_6_2.sh`;
@@ -168,11 +168,54 @@ Newest entries at the bottom. Status is one of: decided, open, done.
     last write wins;
   - the `policy3`/`policy7` walt paths do not exist.
   - It has no LOW_POWER action, so Battery Saver (the Battery profile in D-006) does not reach the CPU.
-- Next step: rewrite the CPU nodes for policy0/policy6 using stock values (post_boot scripts, the
-  perf HAL configs in `vendor/etc/perf`, and Motorola's own cap pairs in `game_opt_config-vantage.xml`).
-  Add a LOW_POWER action within stock frequencies. Check whether the tree's
-  `init.qcom.post_boot.sh` (an old msm_thermal script) should give way to stock's
-  `init.kernel.post_boot-alor*.sh`.
+- Found while rewriting it (worse than the layout):
+  - Every node had `ResetOnInit`, so at boot libperfmgr wrote sm8550 defaults: policy0 min 672000 and
+    729600 (both `cpu0` and `cpu3`; the result was 806400, stock 556800), policy6 min 998400 (resolved
+    to 1017600, stock 806400), and walt rate limits 500/20000 us on policy0 (stock 0/0).
+  - 18 nodes could never be written: `policy3`/`policy7`, `kgsl-3d0/devfreq/*` (this GPU is clocked by
+    its GMU, kgsl registers a passive devfreq without sysfs), bwmon `24091000`/`240b6400` (alor:
+    `31091000.qcom,bwmon-ddr`, `310b3400`/`310b7400.qcom,bwmon-llcc-gold/-prime`), `bus_dcvs/L3`
+    (alor has DDR, LLCC and DDRQOS only), and `/proc/sys/walt/*` (no label the power HAL may write,
+    so SELinux denies it). libperfmgr retries a failed write every 500 ms
+    (`FileNode::Update`) and a failed `ResetOnInit` write never clears, so the HAL woke up twice a
+    second from boot onwards, screen on or off.
+  - `cpu.uclamp.latency_sensitive` is not read by WALT, so it did nothing here.
+- Resolution: `configs/powerhint.json` is rewritten from the stock firmware and the kernel source.
+  Every default equals what stock's `init.kernel.post_boot-alor_default_6_2.sh` (or the kernel)
+  leaves in place, so a hint ending puts stock tuning back.
+
+  | Hint | What it does | Source |
+  |---|---|---|
+  | LAUNCH (max 2 s) | policy0 min 2361600, policy6 min 2476800, top-app uclamp.min 50, DDR boost 3686000, LLCC boost 933000, GPU touch_wake | stock perf HAL launch boost 0x1081 type 1 (same floors, DDR via memlat, LLCC via bwmon-llcc-prime); uclamp is ours, it lets WALT place the launching app on the prime cores |
+  | INTERACTION | WALT adaptive floors (level 1/low/high) policy0 1152000/1401600/1747200, policy6 806400/1152000/1248000, DDR boost 1353000 | stock scroll boost 0x1080 type 1. Stock has one table for 60 Hz and one for 90+ Hz; the HAL cannot see the refresh rate (the default peak is 120 Hz since 977f572 and the user can drop to 60 Hz), so each floor is the higher of the two. Stock's bwmon floor of 681000 rounds up to 1353000 |
+  | LOW_POWER (Battery Saver) | caps policy0 1555200, policy6 1497600 | the knee of stock's power_profile (the next step costs about twice the mA per 100 MHz of the one before) and Motorola's own "gmg" game cap pair |
+  | SUSTAINED_PERFORMANCE | caps policy0 1651200, policy6 1651200 | stock game profile 2, the highest one Motorola's normal game mode allows from 43 °C up to 48 °C |
+  | EXPENSIVE_RENDERING | GPU floor 589 MHz via `kgsl-3d0/min_clock_mhz` | a level in both alor speed bins; restores to 195 (lowest) |
+
+  LOW_POWER wins over SUSTAINED_PERFORMANCE when both are on. No node raises a maximum, so stock
+  frequency limits and thermal-engine stay in charge. DDR/LLCC boost nodes have no `ResetOnInit`:
+  the kernel holds `boost_freq` at max until post_boot lowers it, which keeps boot fast.
+  Dropped on purpose: walt rate limits (stock 0/0), the always-on INTERACTIVE busy hysteresis,
+  `sched_min_task_util_for_*`, bwmon hysteresis knobs, GPU force_clk/force_rail/idle_timer (stock
+  uses none of these), and `sched_boost` (refcounted in WALT; writing 0 cancels the kernel's own boosts).
+- SELinux: cpufreq, walt and bus_dcvs are `sysfs_devices_system_cpu`, `/dev/cpuctl` is `cgroup`; the
+  LineageOS libperfmgr policy already allows both. New in sm8845-common: `hal_power_default` may
+  read the `/sys/class/kgsl` link and read/write `vendor_sysfs_kgsl` files (min_clock_mhz,
+  touch_wake). The per-process kgsl files are a separate type and stay closed.
+- power_profile.xml: vantage's overlay came from rtwo (3+4+1 cores, 4600 mAh). Marc's 977f572
+  re-derived it from the stock RRO (6+2 cores, 5200 mAh, stock radio/wifi/screen/camera numbers);
+  the same values were derived independently here and matched. d095089 then moves the two screen
+  items to the `screen.*.display0` names. This only changes battery-usage attribution, not scheduling.
+- Post-boot: the tree's `init.qcom.post_boot.sh` only runs a fastrpc check on canoe; stock's
+  `init.qti.kernel.rc` -> `init.kernel.post_boot-alor_default_6_2.sh` runs at boot_completed and owns
+  the tuning. No conflict.
+- Check on the device:
+  `adb shell dumpsys android.hardware.power.IPower/default` (every node shows a value, none stuck),
+  `adb logcat -b all | grep -i "failed to write"` (should be empty),
+  `adb shell dmesg | grep avc | grep hal_power` (should be empty), and
+  `cat /sys/devices/system/cpu/cpufreq/policy*/scaling_min_freq` at idle (556800 and 806400).
+- Not done yet: the `/proc/sys/walt` busy-hysteresis boost stock uses during scroll and launch needs
+  its own SELinux label first, and ADPF (hint sessions) needs an `AdpfConfig`. Both are separate changes.
 
 ## D-009: Blob extraction needs a fixed extract-utils
 
