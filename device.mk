@@ -74,8 +74,8 @@ ODM_MANIFEST_SKUS += dn n
 ODM_MANIFEST_DN_FILES := \
     $(LOCAL_PATH)/vintf/manifest_dn.xml
 ODM_MANIFEST_N_FILES := \
-    $(LOCAL_PATH)/vintf/manifest_n.xml \
-    device/motorola/sm8845-common/vintf/manifest_ss.xml
+    device/motorola/sm8845-common/vintf/manifest_ss.xml \
+    $(LOCAL_PATH)/vintf/manifest_n.xml
 
 # Wi-Fi
 PRODUCT_COPY_FILES += \
