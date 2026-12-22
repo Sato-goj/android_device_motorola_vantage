@@ -83,7 +83,7 @@ Newest entries at the bottom. Status is one of: decided, open, done.
 ## D-005: Remove the need for tree-patches
 
 - Date: 2026-12-19
-- Status: open; 0001 and 0002 removed 2026-12-22 (sm8845-common 5fa356c), 0003-0005 and 0007 remain
+- Status: open, analysis after re-extracting the vendor repositories
 - Problem: sm8845-common ships seven hand-applied patches (`tree-patches/`). Patch 0001 edits
   `vendor/st` (LineageOS/android_vendor_st_opensource_keymaster, part of the crDroid manifest); the
   others edit generated vendor repositories and are lost on every extract-files run. crDroid's rules
@@ -309,39 +309,3 @@ Newest entries at the bottom. Status is one of: decided, open, done.
     unlocked; origin unknown.
   - Stock vbmeta also hashes pvmfw (protected VMs); ours does not.
   - Not compared yet: VINTF manifests, the prop files and power_profile.
-
-## D-011: Audio core and effect HALs ship as stock blobs
-
-- Date: 2026-12-22
-- Status: decided, needs a device test
-- Problem: the build had `audiohalservice.qti` but no core module for it to load, so the phone
-  would have had no audio. The in-tree hardware/qcom-caf/sm8850/audio/primary-hal `hal/core`
-  does not compile against Android 17's audio.core V4 AIDL (unhandled `acnMask` and
-  `flushFromFrame` tags, missing `IModule::getFlushFromFrameSupport`, see upstream 5b90934).
-- Decision: take upstream's picks that ship stock `libaudiocorehal.qti`, `libaudiocorehal.default`,
-  `libaudioeffecthal.qti` and `libaudioserviceexampleimpl` (vendor 023238a, device 5b90934). They
-  link audio.core V3, which is what the in-tree manifests declare, and they are Motorola's tuned
-  builds, which serves goal 5.
-- Rejected for now: patching primary-hal for V4. It is a crDroid/LineageOS source repo (D-005),
-  and the port is real work. It stays on the list (HANDOFF "Next" item 7) as the way to build
-  this HAL from source.
-- Check on the device: speaker, earpiece, headset and Bluetooth audio play; `dumpsys media.audio_flinger`
-  lists the primary module; no `libaudiocorehal` dlopen errors in logcat.
-
-## D-012: StrongBox KeyMint, Weaver and the sensors MultiHAL are built from source
-
-- Date: 2026-12-22
-- Status: decided, needs a device test
-- Before: stock prebuilts of the Thales StrongBox KeyMint, Weaver and the sensors MultiHAL replaced
-  the source modules with `prefer: true`. The replaced source modules still emitted their init rc
-  and VINTF rules as orphans, so the services got no rc (the open "weaver/strongbox rc/VINTF
-  wiring" item), and the stock Weaver needed its own transport (`libjc_weaver_transport-moto`).
-- Decision: take upstream's switch to the source builds (vendor 04d7df1, device e954f06):
-  vendor/st/opensource/keymaster for KeyMint and Weaver, AOSP for the MultiHAL. This brings
-  their own rc and manifests, and serves the build-from-source goal. Our transport rename and
-  ese_weaver_thales fixup were dropped with it.
-- vendor/st stays unpatched: the manifests are installed under vendor/st's own module names
-  (sm8845-common 5fa356c), because no vendor tree ships a copy any more.
-- Check on the device: `getprop vendor.ese.strongbox` is STM; a key attestation app reports
-  StrongBox; setting a screen lock PIN survives a reboot (Weaver); `dumpsys sensorservice` lists
-  every sensor, and chop-chop and twist still trigger.
