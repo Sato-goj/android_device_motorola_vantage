@@ -328,6 +328,7 @@ vendor/bin/hw/qfp-daemon
 vendor/etc/init/qfp-daemon.rc
 vendor/etc/permissions/qti_fingerprint_interface.xml
 vendor/etc/vintf/manifest/qfp-daemon.xml
+vendor/lib64/com.motorola.hardware.biometric.fingerprint-V3-ndk.so
 vendor/lib64/libqfp-service.so
 
 vendor/lib64/vendor.qti.hardware.fingerprint@1.0.so

@@ -54,5 +54,8 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 BOARD_AVB_ROLLBACK_INDEX := 37
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(BOARD_AVB_ROLLBACK_INDEX)
 
+# VINTF
+DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/vintf/manifest.xml
+
 # inherit from the proprietary version
 include vendor/motorola/vantage/BoardConfigVendor.mk

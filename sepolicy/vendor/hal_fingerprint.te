@@ -1,0 +1,3 @@
+# Only the fingerprint HAL server may register the Motorola extension.
+# No client is granted find: nothing in this build uses it.
+hal_attribute_service(hal_fingerprint, hal_fingerprint_test_service)

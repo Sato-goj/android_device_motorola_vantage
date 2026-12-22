@@ -1,0 +1,2 @@
+# Motorola's fingerprint extension, registered by qfp-daemon (stock label)
+type hal_fingerprint_test_service, hal_service_type, protected_service, service_manager_type;
